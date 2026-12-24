@@ -1,4 +1,9 @@
 # Azure AZ-900 学習ガイド
+
+> [!TIP]
+> **CBT 模擬試験シミュレーター（GitHub Pages）**: ブラウザからそのまま本試験モード・タイムアタックモード（5分/10分/15分）・学習モードを体験できます。  
+> 👉 **[Azure AZ-900 模擬試験 (CBT) を今すぐ受験する](https://jtakasuryuji.github.io/Azure-AZ-900-Study-Guide-JA/)**
+
 このスタディガイドは、**Microsoft Certified: Azure Fundamentals（AZ-900）** 試験に合格するための日本語学習ガイドです。最新の公式試験ガイド（2026年7月20日改訂準拠）に沿って、クラウド基礎・Azure コアサービス・管理とガバナンス、およびサービス名称変更を整理しています。同リポジトリ内の [practice-exam.html](practice-exam.html) をブラウザで開くと、実試験 CBT 風の想定模擬試験を受験できます。
 
 ## 目次
