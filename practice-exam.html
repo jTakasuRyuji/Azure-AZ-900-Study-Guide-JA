@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ-900 想定模擬試験 | 実試験 CBT シミュレーター</title>
+<style>
+  :root {
+    --hdr-bg: #002050;
+    --hdr-dark: #001433;
+    --accent: #0078d4;
+    --accent-hover: #106ebe;
+    --badge-bg: #50e6ff;
+    --badge-text: #002050;
+    --accent-soft: #eef6ff;
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --border: #d5dbdb;
+    --text: #16191f;
+    --muted: #545b64;
+    --success: #037f0c;
+    --success-bg: #f2fcf3;
+    --danger: #d91515;
+    --danger-bg: #fff5f5;
+    --flag: #d45b07;
+    --flag-bg: #fff8ee;
+    --radius: 8px;
+    accent-color: var(--accent);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header.cbt-header {
+    background: var(--hdr-bg);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 3px solid #0078d4;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand-group { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .exam-badge {
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+  }
+  .exam-title { font-weight: 700; font-size: 1rem; margin: 0; }
+  .status-bar { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; flex-wrap: wrap; }
+  .timer-box {
+    background: var(--hdr-dark);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .timer-box.warning { background: #7a1212; border-color: #ff6b6b; }
+  .start-screen, .result-screen { max-width: 860px; width: 100%; margin: 2rem auto; padding: 0 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+  .meta-item { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; }
+  .meta-label { font-size: 0.78rem; color: var(--muted); display: block; }
+  .meta-value { font-size: 1.15rem; font-weight: 700; }
+  .mode-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; margin: 1rem 0 1.25rem; }
+  .mode-option { border: 2px solid var(--border); border-radius: var(--radius); padding: 0.9rem; cursor: pointer; display: flex; gap: 0.65rem; align-items: flex-start; background: #fff; }
+  .mode-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-option input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; }
+  .check-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; font-size: 0.92rem; cursor: pointer; }
+  .exam-layout { flex: 1; display: grid; grid-template-columns: 1fr 290px; gap: 1.25rem; max-width: 1280px; width: 100%; margin: 1.25rem auto; padding: 0 1rem 5.5rem; }
+  @media (max-width: 900px) { .exam-layout { grid-template-columns: 1fr; } }
+  .question-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+  .q-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.85rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .q-number { font-size: 1.1rem; font-weight: 800; color: var(--hdr-bg); }
+  .pill { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; background: #eef2f6; color: #2c3e50; }
+  .pill.multi { background: #e8f4fd; color: var(--accent); border: 1px solid #b6daf7; }
+  .q-text { font-size: 1.03rem; margin: 0 0 1.25rem; white-space: pre-wrap; }
+  .options-list { display: flex; flex-direction: column; gap: 0.65rem; }
+  .option-row { display: flex; align-items: stretch; gap: 0.4rem; }
+  .option-label { flex: 1; display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; border: 2px solid var(--border); border-radius: 6px; cursor: pointer; background: #fff; }
+  .option-label:hover { border-color: #879596; background: #fafbfc; }
+  .option-label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .option-label.struck { opacity: 0.55; text-decoration: line-through; background: #f8f9fa; }
+  .option-label.correct { border-color: var(--success); background: var(--success-bg); }
+  .option-label.incorrect { border-color: var(--danger); background: var(--danger-bg); }
+  .option-label input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+  .option-key { font-weight: 700; color: var(--muted); min-width: 1.2rem; }
+  .strike-btn { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 0 0.55rem; cursor: pointer; color: var(--muted); font-size: 0.8rem; }
+  .study-feedback { margin-top: 1.1rem; padding: 1rem; border-radius: 6px; border-left: 4px solid var(--accent); background: #f8fafc; }
+  .study-feedback.ok { border-left-color: var(--success); background: var(--success-bg); }
+  .study-feedback.ng { border-left-color: var(--danger); background: var(--danger-bg); }
+  aside.nav-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; height: fit-content; position: sticky; top: 4.5rem; }
+  .nav-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+  .filter-tabs { display: flex; gap: 0.35rem; margin-bottom: 0.75rem; }
+  .filter-btn { flex: 1; font-size: 0.76rem; padding: 0.3rem 0.2rem; border: 1px solid var(--border); background: #fff; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  .filter-btn.active { background: var(--hdr-bg); color: #fff; border-color: var(--hdr-bg); }
+  .nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-bottom: 0.9rem; }
+  .nav-cell { position: relative; padding: 0.45rem 0; border: 1px solid var(--border); border-radius: 5px; background: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+  .nav-cell.answered { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .nav-cell.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .nav-cell.flagged::after { content: "⚑"; position: absolute; top: -4px; right: 2px; font-size: 0.68rem; color: var(--flag); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.6rem; font-size: 0.76rem; color: var(--muted); margin-bottom: 1rem; }
+  footer.cbt-footer { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; z-index: 20; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.55rem 1.1rem; border-radius: 6px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text); }
+  .btn:hover:not(:disabled) { background: #f0f2f4; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-flag.active { background: var(--flag-bg); border-color: var(--flag); color: var(--flag); }
+  .btn-full { width: 100%; }
+  dialog { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; max-width: 460px; width: calc(100% - 2rem); box-shadow: 0 12px 32px rgba(0,0,0,0.22); }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: rgba(22, 30, 41, 0.55); overflow: hidden; overscroll-behavior: contain; }
+  dialog h1 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem; }
+  .score-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem; border-radius: var(--radius); margin-bottom: 1.25rem; }
+  .score-hero.pass { background: var(--success-bg); border: 2px solid var(--success); }
+  .score-hero.fail { background: var(--danger-bg); border: 2px solid var(--danger); }
+  .score-num { font-size: 2.3rem; font-weight: 800; line-height: 1.1; }
+  .domain-bar-row { margin-bottom: 0.75rem; }
+  .domain-bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .bar-track { height: 10px; background: #e9ecef; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .review-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; margin-top: 0.9rem; background: #fff; }
+  .review-item.ok { border-left: 4px solid var(--success); }
+  .review-item.ng { border-left: 4px solid var(--danger); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="cbt-header">
+  <div class="brand-group">
+    <span class="exam-badge" id="hdr-code"></span>
+    <h1 class="exam-title" id="hdr-title"></h1>
+  </div>
+  <div class="status-bar hidden" id="exam-status-bar">
+    <span id="hdr-progress"></span>
+    <span id="hdr-mode" class="pill">本番試験モード</span>
+    <span class="timer-box" id="hdr-timer">00:00</span>
+  </div>
+</header>
+
+<main class="start-screen" id="start-screen">
+  <section class="card">
+    <h2 style="margin-top:0" id="start-heading"></h2>
+    <p style="color:var(--muted); margin-top:0.25rem;">
+      実試験 CBT と同様の操作感（カウントダウンタイマー、問題ナビゲーター、見直しフラグ、消去法打ち消し線、分野別スコア分析）で練習できる想定模擬試験です。
+    </p>
+    <div class="meta-grid">
+      <div class="meta-item"><span class="meta-label">問題数</span><span class="meta-value" id="meta-count"></span></div>
+      <div class="meta-item"><span class="meta-label">制限時間</span><span class="meta-value" id="meta-time"></span></div>
+      <div class="meta-item"><span class="meta-label">合格ライン（目安）</span><span class="meta-value" id="meta-pass"></span></div>
+      <div class="meta-item"><span class="meta-label">出題形式</span><span class="meta-value">択一 / 複数選択</span></div>
+    </div>
+    <div class="mode-selector" role="radiogroup" aria-label="受験モード選択">
+      <label class="mode-option">
+        <input type="radio" name="examMode" value="exam" checked>
+        <div><strong>本番試験モード（CBT）</strong><div style="font-size:0.84rem; color:var(--muted);">終了後にまとめて採点・分野別分析・解説を表示します。</div></div>
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="examMode" value="study">
+        <div><strong>学習モード（即時解説）</strong><div style="font-size:0.84rem; color:var(--muted);">1 問ごとに「解答を確認」でその場で正誤と解説を確認できます。</div></div>
+      </label>
+    </div>
+    <label class="check-row"><input type="checkbox" id="opt-shuffle" checked><span>問題の出題順をシャッフルする</span></label>
+    <button type="button" class="btn btn-primary" id="btn-start" style="font-size:1rem; padding:0.7rem 1.8rem;">試験を開始する</button>
+  </section>
+</main>
+
+<div class="exam-layout hidden" id="exam-workspace">
+  <main class="question-panel">
+    <div class="q-header">
+      <span class="q-number" id="q-number">問 1</span>
+      <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+        <span class="pill" id="q-domain"></span>
+        <span class="pill multi hidden" id="q-multi-badge">2 つ選択</span>
+      </div>
+    </div>
+    <p class="q-text" id="q-text"></p>
+    <div class="options-list" id="options-list"></div>
+    <div style="margin-top:1rem;" id="study-controls" class="hidden">
+      <button type="button" class="btn btn-primary" id="btn-check-study">この問題の解答を確認</button>
+    </div>
+    <div class="study-feedback hidden" id="study-feedback"></div>
+  </main>
+  <aside class="nav-panel" aria-label="問題ナビゲーター">
+    <div class="nav-title"><span>問題ナビゲーター</span><span style="font-size:0.8rem; color:var(--muted);" id="nav-answered-count"></span></div>
+    <div class="filter-tabs" role="group" aria-label="問題フィルタ">
+      <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+      <button type="button" class="filter-btn" data-filter="unanswered">未回答</button>
+      <button type="button" class="filter-btn" data-filter="flagged">フラグ</button>
+    </div>
+    <div class="nav-grid" id="nav-grid"></div>
+    <div class="legend"><span>■ 白: 未回答</span><span style="color:var(--accent);">■ 青: 回答済</span><span style="color:var(--flag);">⚑: 見直し</span></div>
+    <button type="button" class="btn btn-primary btn-full" id="btn-open-finish">試験を終了して採点</button>
+  </aside>
+</div>
+
+<footer class="cbt-footer hidden" id="exam-footer">
+  <button type="button" class="btn" id="btn-prev">← 前の問題</button>
+  <button type="button" class="btn btn-flag" id="btn-flag">⚑ 見直しフラグ</button>
+  <button type="button" class="btn btn-primary" id="btn-next">次の問題 →</button>
+</footer>
+
+<main class="result-screen hidden" id="result-screen">
+  <section class="card">
+    <div class="score-hero" id="score-hero">
+      <div>
+        <div style="font-size:0.9rem; font-weight:700;" id="result-status-label"></div>
+        <div class="score-num" id="result-score"></div>
+        <div style="font-size:0.88rem; color:var(--muted);" id="result-detail"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-retry">もう一度受験する</button>
+    </div>
+    <h3 style="margin-top:0">分野別スコア分析</h3>
+    <div id="domain-breakdown"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:1.5rem;">
+      <h3 style="margin:0">解答・解説レビュー</h3>
+      <div style="display:flex; gap:0.4rem;">
+        <button type="button" class="filter-btn active" id="rev-all" style="padding:0.35rem 0.7rem;">すべて</button>
+        <button type="button" class="filter-btn" id="rev-wrong" style="padding:0.35rem 0.7rem;">不正解のみ</button>
+      </div>
+    </div>
+    <div id="review-list"></div>
+  </section>
+</main>
+
+<dialog id="finish-dialog" aria-labelledby="finish-dialog-title">
+  <h1 id="finish-dialog-title">試験を終了して採点しますか？</h1>
+  <p id="finish-dialog-summary" style="margin:0; color:var(--muted);"></p>
+  <form method="dialog" class="dialog-actions">
+    <button value="cancel" class="btn" autofocus>試験に戻る</button>
+    <button value="submit" class="btn btn-primary">採点する</button>
+  </form>
+</dialog>
+
+<script>
+const EXAMS = {"AZ-900": {"repo": "Azure-AZ-900-Study-Guide-JA", "code": "AZ-900", "title": "Microsoft Certified: Azure Fundamentals (AZ-900)", "shortTitle": "AZ-900 想定模擬試験", "durationMinutes": 25, "passingScore": 700, "domains": ["分野 1: クラウドの概念を説明する (25–30%)", "分野 2: Azure のアーキテクチャとサービスについて説明する (35–40%)", "分野 3: Azure の管理とガバナンスについて説明する (30–35%)"], "readme": "# Azure AZ-900 学習ガイド\nこのスタディガイドは、**Microsoft Certified: Azure Fundamentals（AZ-900）** 試験に合格するための日本語学習ガイドです。最新の公式試験ガイド（2026年7月20日改訂準拠）に沿って、クラウド基礎・Azure コアサービス・管理とガバナンス、およびサービス名称変更を整理しています。同リポジトリ内の [practice-exam.html](practice-exam.html) をブラウザで開くと、実試験 CBT 風の想定模擬試験を受験できます。\n\n## 目次\n1. <a href=\"#introduction\">はじめに (Introduction)</a>\n2. <a href=\"#domain-1-describe-cloud-concepts\">分野 1: クラウドの概念 (25–30%)</a>\n3. <a href=\"#domain-2-describe-azure-architecture-and-services\">分野 2: Azure のアーキテクチャとサービス (35–40%)</a>\n4. <a href=\"#domain-3-describe-azure-management-and-governance\">分野 3: Azure の管理とガバナンス (30–35%)</a>\n5. <a href=\"#service-name-changes-tracking\">サービス名称変更トラッキング</a>\n\n## Introduction\n- **公式試験ガイド**: <a href=\"https://learn.microsoft.com/ja-jp/credentials/certifications/resources/study-guides/az-900\">Study guide for Exam AZ-900 (Microsoft Learn)</a>\n- **試験形式**: 45 分 / 40〜60 問 / 合格スコア **700 / 1,000** / 有効期限なし（Fundamentals 資格）\n\n## Domain 1: Describe Cloud Concepts\n- **責任共有モデル**: オンプレミス → IaaS（Azure VM）→ PaaS（App Service / Azure SQL）→ SaaS（Microsoft 365）の順に Microsoft の管理範囲が拡大。顧客は常に**データ・エンドポイント・アカウント/アクセス管理**の責任を負います。\n- **クラウドモデル**: パブリッククラウド、プライベートクラウド、ハイブリッドクラウド、マルチクラウド（Azure Arc で統合管理）。\n- **消費ベースモデル（OpEx vs CapEx）**: 初期投資（CapEx）を抑え、従量課金（OpEx）で利用。\n- **クラウドの利点**: 高可用性、スケーラビリティ（垂直/水平）、信頼性、予測可能性（パフォーマンス/コスト）、セキュリティ、ガバナンス、管理性。\n\n## Domain 2: Describe Azure Architecture and Services\n- **物理＆論理階層**: **管理グループ（Management Groups） → サブスクリプション（Subscriptions） → リソースグループ（Resource Groups） → リソース（Resources）**。リージョン、可用性ゾーン（Availability Zones）、リージョンペア、ソブリンリージョン。\n- **コンピューティング**:\n  - **Azure Virtual Machines (VM)** / **VM Scale Sets** / **Availability Sets**\n  - **Azure Virtual Desktop (AVD)**: クラウド仮想デスクトップ\n  - **Azure Container Instances (ACI)** / **Azure Kubernetes Service (AKS)** / **Azure Container Apps**\n  - **Azure App Service**（Web アプリ PaaS）/ **Azure Functions**（サーバーレス）\n- **ネットワーキング**: **Azure Virtual Network (VNet)**、VNet ピアリング、**Azure VPN Gateway**、**Azure ExpressRoute**（専用線）、**Azure DNS**、NSG（ネットワークセキュリティグループ）。\n- **ストレージ**: **Azure Storage**（Blob / Files / Queues / Tables / Managed Disks）。冗長性オプション：**LRS**（単一データセンター3コピー）、**ZRS**（3可用性ゾーン）、**GRS**（ペアリージョンへ非同期コピー）、**GZRS**。アクセス層：ホット / クール / コールド / アーカイブ。移行ツール：**AzCopy**、**Azure Storage Explorer**、**Azure File Sync**、**Azure Migrate**、**Azure Data Box**。\n- **ID・アクセス・セキュリティ**:\n  - **Microsoft Entra ID（旧 Azure Active Directory / Azure AD）**: 認証・SSO・MFA・条件付きアクセス・Microsoft Entra Domain Services。\n  - **RBAC（ロールベースのアクセス制御）**、**ゼロトラストモデル**（明示的に検証・最小権限・侵害を前提とする）、**多層防御**。\n  - **Microsoft Defender for Cloud**（セキュリティ体制管理 CSPM・脅威保護）。\n\n## Domain 3: Describe Azure Management and Governance\n- **コスト管理**: **Azure 料金計算ツール**（事前見積もり）、**TCO 計算ツール**、**Microsoft Cost Management**（コスト分析・予算・アラート）、**タグ（Tags）**によるコスト配賦。\n- **ガバナンスとコンプライアンス**: **Microsoft Purview**（データガバナンス・コンプライアンス）、**Azure Policy**（準拠状態の強制・評価）、**リソースロック（CanNotDelete / ReadOnly）**、**Service Trust Portal**。\n- **管理とデプロイツール**: Azure Portal、Azure PowerShell、Azure CLI、Azure Cloud Shell、**Azure Arc**（オンプレミス/マルチクラウドの一元管理）、**ARM テンプレート / Bicep**（IaC）。\n- **監視ツール**: **Azure Advisor**（コスト・セキュリティ・信頼性・運用・パフォーマンスの推奨事項）、**Azure Service Health**（Azure 障害・計画メンテナンス通知）、**Azure Monitor**（Log Analytics / Azure Monitor アラート / Application Insights）。\n\n## Service Name Changes Tracking\n| 旧名称 | 現名称（AZ-900 準拠） | 備考 |\n| --- | --- | --- |\n| Azure Active Directory (Azure AD) | **Microsoft Entra ID** | ID・アクセス管理サービス |\n| Azure Security Center / Azure Defender | **Microsoft Defender for Cloud** | CSPM・クラウドワークロード保護 |\n| Azure Sentinel | **Microsoft Sentinel** | クラウドネイティブ SIEM / SOAR |\n| Azure Cost Management + Billing | **Microsoft Cost Management** | コスト分析・予算管理 |\n", "questions": [{"id": 1, "domain": 0, "multi": false, "text": "クラウドの責任共有モデルにおいて、IaaS・PaaS・SaaS のいずれのサービスモデルを利用する場合でも常に顧客が責任を負う領域はどれですか？", "options": ["物理データセンターと物理サーバーのセキュリティ", "オペレーティングシステムのパッチ適用", "情報・データ、デバイス、アカウントおよび ID の管理", "物理ネットワーク機器の保守"], "answer": [2], "explanation": "どのサービスモデル（IaaS/PaaS/SaaS）でも、データ・エンドポイントデバイス・アカウントおよび ID の管理は常に顧客の責任です。"}, {"id": 2, "domain": 0, "multi": false, "text": "サーバーやデータセンターへの多額の初期投資（設備投資）を行わず、使用したコンピューティングリソース量に応じて毎月支払う経済モデルを何と呼びますか？", "options": ["資本的支出（CapEx）モデル", "運用支出（OpEx / 消費ベース）モデル", "固定ライセンスモデル", "オンプレミス専有モデル"], "answer": [1], "explanation": "クラウドの従量課金は運用支出（OpEx / 消費ベースモデル）に分類されます。"}, {"id": 3, "domain": 0, "multi": false, "text": "クラウドのワークロード需要が増加した際に、仮想マシンの台数を自動的に増やして負荷に対応するスケーリング手法を何と呼びますか？", "options": ["垂直スケーリング（スケールアップ）", "水平スケーリング（スケールアウト）", "リージョンペアリング", "リソースロック"], "answer": [1], "explanation": "インスタンスの台数を増減させるのが水平スケーリング（スケールアウト/イン）、1 台の CPU/メモリを増強するのが垂直スケーリング（スケールアップ/ダウン）です。"}, {"id": 4, "domain": 1, "multi": false, "text": "Azure のリソース管理階層を上位から下位の正しい順序で並べたものはどれですか？", "options": ["サブスクリプション → 管理グループ → リソースグループ → リソース", "管理グループ → サブスクリプション → リソースグループ → リソース", "リソースグループ → サブスクリプション → 管理グループ → リソース", "管理グループ → リソースグループ → サブスクリプション → リソース"], "answer": [1], "explanation": "Azure の管理階層は「管理グループ → サブスクリプション → リソースグループ → リソース」の 4 層構造です。"}, {"id": 5, "domain": 1, "multi": false, "text": "オンプレミスのデータセンターと Microsoft Azure の間を、パブリックインターネットを経由せず専用のプライベート接続で結ぶサービスはどれですか？", "options": ["Azure VPN Gateway", "Azure ExpressRoute", "Azure DNS", "Azure Bastion"], "answer": [1], "explanation": "Azure ExpressRoute は通信事業者経由でオンプレミスと Azure を専用プライベート回線で接続します。"}, {"id": 6, "domain": 1, "multi": false, "text": "単一リージョン内の 3 つの物理的に独立した可用性ゾーン（Availability Zones）にデータを同期レプリケートする Azure Storage の冗長性オプションはどれですか？", "options": ["LRS（ローカル冗長ストレージ）", "ZRS（ゾーン冗長ストレージ）", "GRS（geo 冗長ストレージ）", "Archive Tier"], "answer": [1], "explanation": "ZRS は同一リージョン内の 3 つの可用性ゾーンに同期コピーを保持します。LRS は単一データセンター内、GRS はペアリージョンへ非同期コピーします。"}, {"id": 7, "domain": 1, "multi": false, "text": "旧名称「Azure Active Directory (Azure AD)」からリブランドされた、Azure のクラウドベース ID およびアクセス管理サービスはどれですか？", "options": ["Microsoft Purview", "Microsoft Entra ID", "Microsoft Defender for Cloud", "Azure Key Vault"], "answer": [1], "explanation": "Azure Active Directory は Microsoft Entra ID へ名称変更されました。"}, {"id": 8, "domain": 1, "multi": true, "text": "Azure の「ゼロトラスト（Zero Trust）」セキュリティモデルの 3 つの基本原則に含まれるものを 2 つ選択してください。", "options": ["社内ネットワークからのアクセスは無条件に信頼する", "明示的に検証する（Verify explicitly）", "最小特権アクセスを使用する（Use least privilege access）", "ファイアウォールのみで全セキュリティを担保する", "すべてのユーザーに所有者ロールを付与する"], "answer": [1, 2], "explanation": "ゼロトラストの 3 原則は「明示的に検証する」「最小特権アクセスを使用する」「侵害を前提とする（Assume breach）」です。"}, {"id": 9, "domain": 2, "multi": false, "text": "サブスクリプション内のすべてのリソースに対して「日本リージョンのみデプロイを許可する」といった組織標準を自動的に強制・評価する Azure サービスはどれですか？", "options": ["Azure Advisor", "Azure Policy", "Azure Monitor", "Azure Service Health"], "answer": [1], "explanation": "Azure Policy はリソースの作成・更新時に組織のコンプライアンスルール（許可リージョン、SKU 制限、必須タグ等）を強制・評価します。"}, {"id": 10, "domain": 2, "multi": false, "text": "本番用の重要なデータベースリソースを管理者が誤って削除してしまうのを防ぐため、削除操作のみをブロックしつつ読み取りや構成変更は許可したい場合、何を設定すべきですか？", "options": ["ReadOnly ロック", "CanNotDelete ロック", "Azure Cost Management 予算", "NSG インバウンド拒否ルール"], "answer": [1], "explanation": "CanNotDelete ロックを設定すると、認可されたユーザーはリソースの読み取りと変更はできますが、削除はできません。"}, {"id": 11, "domain": 2, "multi": false, "text": "稼働中の Azure 環境を分析し、コスト最適化・セキュリティ・信頼性・運用上の優秀性・パフォーマンスの 5 分野でパーソナライズされたベストプラクティス推奨事項を提示する無料サービスはどれですか？", "options": ["Azure Advisor", "Azure Pricing Calculator", "Azure Cloud Shell", "Azure Blueprints"], "answer": [0], "explanation": "Azure Advisor はリソース構成とテレメトリを分析し、コスト削減やセキュリティ向上などの推奨事項を提示します。"}, {"id": 12, "domain": 2, "multi": false, "text": "オンプレミスサーバーや他社クラウド（AWS・Google Cloud）上の Kubernetes クラスターやサーバーを、Azure のコントロールプレーンから一元管理・ガバナンス適用できるサービスはどれですか？", "options": ["Azure Virtual Desktop", "Azure Arc", "Azure DevTest Labs", "Azure File Sync"], "answer": [1], "explanation": "Azure Arc はマルチクラウドおよびオンプレミスのリソースを Azure Resource Manager へ投影し、Azure Policy や Defender for Cloud で一元管理できるようにします。"}]}};
+const currentExamKey = "AZ-900";
+let state = null, timerHandle = null;
+const $ = (id) => document.getElementById(id);
+
+function loadMeta() {
+  const ex = EXAMS[currentExamKey];
+  $("hdr-code").textContent = ex.code;
+  $("hdr-title").textContent = ex.title;
+  $("start-heading").textContent = ex.shortTitle;
+  $("meta-count").textContent = `${ex.questions.length} 問`;
+  $("meta-time").textContent = `${ex.durationMinutes} 分`;
+  $("meta-pass").textContent = `${ex.passingScore} / 1,000`;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function formatTime(s) { return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+function isAnswered(qid) { return Array.isArray(state.answers[qid]) && state.answers[qid].length > 0; }
+function isCorrect(q) {
+  const u = (state.answers[q.id] || []).slice().sort((a,b)=>a-b);
+  const a = q.answer.slice().sort((a,b)=>a-b);
+  return u.length === a.length && u.every((v,i)=>v===a[i]);
+}
+function startExam() {
+  const ex = EXAMS[currentExamKey];
+  const mode = document.querySelector('input[name="examMode"]:checked').value;
+  state = {
+    exam: ex, mode,
+    questions: $("opt-shuffle").checked ? shuffle(ex.questions) : ex.questions.slice(),
+    index: 0, answers: {}, flags: new Set(), struck: {}, checkedStudy: new Set(),
+    filter: "all", remainingSec: ex.durationMinutes * 60, startTime: Date.now()
+  };
+  $("start-screen").classList.add("hidden");
+  $("result-screen").classList.add("hidden");
+  $("exam-workspace").classList.remove("hidden");
+  $("exam-footer").classList.remove("hidden");
+  $("exam-status-bar").classList.remove("hidden");
+  $("hdr-mode").textContent = mode === "study" ? "学習モード" : "本番試験モード";
+  clearInterval(timerHandle);
+  updateTimerUI();
+  timerHandle = setInterval(() => {
+    state.remainingSec--; updateTimerUI();
+    if (state.remainingSec <= 0) { clearInterval(timerHandle); finishExam(); }
+  }, 1000);
+  renderQuestion(); renderNav();
+}
+function updateTimerUI() {
+  const el = $("hdr-timer");
+  el.textContent = formatTime(Math.max(0, state.remainingSec));
+  el.classList.toggle("warning", state.remainingSec <= 300);
+}
+function renderQuestion() {
+  const q = state.questions[state.index], total = state.questions.length;
+  $("hdr-progress").textContent = `問 ${state.index + 1} / ${total}`;
+  $("q-number").textContent = `問 ${state.index + 1}`;
+  $("q-domain").textContent = state.exam.domains[q.domain];
+  const mb = $("q-multi-badge");
+  if (q.multi) { mb.textContent = `${q.answer.length} つ選択`; mb.classList.remove("hidden"); } else mb.classList.add("hidden");
+  $("q-text").textContent = q.text;
+  const list = $("options-list"); list.innerHTML = "";
+  const sel = state.answers[q.id] || [], struck = state.struck[q.id] || new Set();
+  const rev = state.mode === "study" && state.checkedStudy.has(q.id);
+  const letters = ["A","B","C","D","E","F"];
+  q.options.forEach((opt, idx) => {
+    const row = document.createElement("div"); row.className = "option-row";
+    const label = document.createElement("label"); label.className = "option-label";
+    if (struck.has(idx)) label.classList.add("struck");
+    if (rev) { if (q.answer.includes(idx)) label.classList.add("correct"); else if (sel.includes(idx)) label.classList.add("incorrect"); }
+    const inp = document.createElement("input");
+    inp.type = q.multi ? "checkbox" : "radio"; inp.name = `q_${q.id}`; inp.value = String(idx); inp.checked = sel.includes(idx);
+    inp.addEventListener("change", () => {
+      if (q.multi) { const s = new Set(state.answers[q.id] || []); inp.checked ? s.add(idx) : s.delete(idx); state.answers[q.id] = Array.from(s); }
+      else state.answers[q.id] = [idx];
+      renderNav();
+    });
+    const k = document.createElement("span"); k.className = "option-key"; k.textContent = `${letters[idx]}.`;
+    const t = document.createElement("span"); t.textContent = opt;
+    label.append(inp, k, t);
+    const sb = document.createElement("button"); sb.type = "button"; sb.className = "strike-btn"; sb.textContent = "S"; sb.title = "消去法（打ち消し線）";
+    sb.addEventListener("click", () => {
+      if (!state.struck[q.id]) state.struck[q.id] = new Set();
+      state.struck[q.id].has(idx) ? state.struck[q.id].delete(idx) : state.struck[q.id].add(idx);
+      renderQuestion();
+    });
+    row.append(label, sb); list.append(row);
+  });
+  const sc = $("study-controls"), fb = $("study-feedback");
+  if (state.mode === "study") {
+    sc.classList.remove("hidden");
+    if (rev) {
+      const ok = isCorrect(q), al = q.answer.map(i=>letters[i]).join(", ");
+      fb.className = `study-feedback ${ok ? "ok" : "ng"}`;
+      fb.innerHTML = `<strong>${ok ? "正解！" : "不正解"}（正解: ${al}）</strong><div style="margin-top:0.35rem;">${q.explanation}</div>`;
+      fb.classList.remove("hidden");
+    } else fb.classList.add("hidden");
+  } else { sc.classList.add("hidden"); fb.classList.add("hidden"); }
+  $("btn-prev").disabled = state.index === 0;
+  $("btn-next").textContent = state.index === total - 1 ? "終了確認へ →" : "次の問題 →";
+  const fl = state.flags.has(q.id);
+  $("btn-flag").classList.toggle("active", fl);
+  $("btn-flag").textContent = fl ? "⚑ フラグ解除" : "⚑ 見直しフラグ";
+}
+function renderNav() {
+  const grid = $("nav-grid"); grid.innerHTML = ""; let cnt = 0;
+  state.questions.forEach((q, idx) => {
+    const a = isAnswered(q.id); if (a) cnt++;
+    const fl = state.flags.has(q.id);
+    if (state.filter === "unanswered" && a) return;
+    if (state.filter === "flagged" && !fl) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "nav-cell";
+    if (a) b.classList.add("answered"); if (idx === state.index) b.classList.add("current"); if (fl) b.classList.add("flagged");
+    b.textContent = String(idx + 1);
+    b.addEventListener("click", () => { state.index = idx; renderQuestion(); renderNav(); });
+    grid.append(b);
+  });
+  $("nav-answered-count").textContent = `${cnt} / ${state.questions.length} 回答済`;
+}
+function openFinishDialog() {
+  const t = state.questions.length, a = state.questions.filter(q=>isAnswered(q.id)).length;
+  $("finish-dialog-summary").textContent = `回答済: ${a} / ${t} 問（未回答: ${t-a} 問、見直しフラグ: ${state.flags.size} 問）。採点画面へ進みますか？`;
+  $("finish-dialog").showModal();
+}
+function finishExam() {
+  clearInterval(timerHandle);
+  $("exam-workspace").classList.add("hidden"); $("exam-footer").classList.add("hidden"); $("exam-status-bar").classList.add("hidden");
+  $("result-screen").classList.remove("hidden");
+  const total = state.questions.length, ok = state.questions.filter(isCorrect).length;
+  const score = Math.round(100 + (ok / total) * 900), pass = score >= state.exam.passingScore;
+  const elapsed = Math.round((Date.now() - state.startTime) / 1000);
+  $("score-hero").className = `score-hero ${pass ? "pass" : "fail"}`;
+  $("result-status-label").textContent = pass ? "合格ライン達成 (PASS)" : "不合格 (FAIL — 復習して再挑戦しましょう)";
+  $("result-score").textContent = `${score} / 1,000`;
+  $("result-detail").textContent = `正答数: ${ok} / ${total} 問（${Math.round(ok/total*100)}%） | 合格基準: ${state.exam.passingScore} | 所要時間: ${formatTime(elapsed)}`;
+  const db = $("domain-breakdown"); db.innerHTML = "";
+  state.exam.domains.forEach((dn, di) => {
+    const qs = state.questions.filter(q=>q.domain===di), c = qs.filter(isCorrect).length, p = qs.length ? Math.round(c/qs.length*100) : 0;
+    const r = document.createElement("div"); r.className = "domain-bar-row";
+    r.innerHTML = `<div class="domain-bar-label"><span>${dn}</span><span>${c} / ${qs.length} 問 (${p}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div>`;
+    db.append(r);
+  });
+  renderReview(false);
+}
+function renderReview(wrongOnly) {
+  $("rev-all").classList.toggle("active", !wrongOnly); $("rev-wrong").classList.toggle("active", wrongOnly);
+  const box = $("review-list"); box.innerHTML = ""; const letters = ["A","B","C","D","E","F"];
+  state.questions.forEach((q, idx) => {
+    const ok = isCorrect(q); if (wrongOnly && ok) return;
+    const us = (state.answers[q.id] || []).slice().sort((a,b)=>a-b);
+    const uStr = us.length ? us.map(i=>`${letters[i]}. ${q.options[i]}`).join(" / ") : "未回答";
+    const aStr = q.answer.map(i=>`${letters[i]}. ${q.options[i]}`).join(" / ");
+    const el = document.createElement("article"); el.className = `review-item ${ok ? "ok" : "ng"}`;
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;"><strong>問 ${idx+1} — ${ok ? "✓ 正解" : "✕ 不正解"}</strong><span class="pill">${state.exam.domains[q.domain]}</span></div><p style="margin:0.35rem 0 0.65rem;">${q.text}</p><div style="font-size:0.88rem;margin-bottom:0.25rem;"><strong>あなたの解答:</strong> ${uStr}</div><div style="font-size:0.88rem;color:var(--success);margin-bottom:0.5rem;"><strong>正解:</strong> ${aStr}</div><div style="font-size:0.88rem;background:var(--bg);padding:0.7rem;border-radius:6px;"><strong>解説:</strong> ${q.explanation}</div>`;
+    box.append(el);
+  });
+  if (!box.children.length) box.innerHTML = '<p style="color:var(--success);font-weight:700;">不正解の問題はありません！全問正解です。</p>';
+}
+$("btn-start").addEventListener("click", startExam);
+$("btn-prev").addEventListener("click", () => { if (state.index > 0) { state.index--; renderQuestion(); renderNav(); } });
+$("btn-next").addEventListener("click", () => { if (state.index < state.questions.length - 1) { state.index++; renderQuestion(); renderNav(); } else openFinishDialog(); });
+$("btn-flag").addEventListener("click", () => { const id = state.questions[state.index].id; state.flags.has(id) ? state.flags.delete(id) : state.flags.add(id); renderQuestion(); renderNav(); });
+$("btn-check-study").addEventListener("click", () => { state.checkedStudy.add(state.questions[state.index].id); renderQuestion(); });
+$("btn-open-finish").addEventListener("click", openFinishDialog);
+$("finish-dialog").addEventListener("close", (e) => { const v = e.target.returnValue; e.target.returnValue = ""; if (v === "submit") finishExam(); });
+$("btn-retry").addEventListener("click", () => { $("result-screen").classList.add("hidden"); $("start-screen").classList.remove("hidden"); });
+$("rev-all").addEventListener("click", () => renderReview(false));
+$("rev-wrong").addEventListener("click", () => renderReview(true));
+document.querySelectorAll(".filter-btn[data-filter]").forEach(b => b.addEventListener("click", () => {
+  state.filter = b.dataset.filter;
+  document.querySelectorAll(".filter-btn[data-filter]").forEach(x => x.classList.toggle("active", x === b));
+  renderNav();
+}));
+loadMeta();
+</script>
+</body>
+</html>
